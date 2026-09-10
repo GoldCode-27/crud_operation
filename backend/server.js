@@ -37,63 +37,77 @@ startConnecion();
 
 app.get("/users", async (req, res) => {
   try {
-    const [results] = await connection.query("SELECT * FROM eployee");
-    
+    const [results] = await connection.query("SELECT * FROM employee");
+
+    // console.log(results);
     return res.json(results);
   } catch (err) {
     res.status(500).json({
-         failed: err.message 
-        });
+      failed: err.message,
+    });
   }
 });
 
 app.post("/add/:id", async (req, res) => {
-    try{
+  try {
+    const InsertionQuery =
+      "insert into employee (id, email, firstName, lastName) values(?,?,?,?)";
+    const values = [
+      req.params.id,
+      req.body.email,
+      req.body.firstName,
+      req.body.lastName,
+    ];
 
-  const InsertionQuery = "insert into employee (id, email, firstName, lastName) values(?,?,?,?)";
-  const values = [
-    req.params.id,
-    req.body.email,
-    req.body.firstName,
-    req.body.lastName,
-  ];
-
-  const add = await connection.query(InsertionQuery, values);
-  res.json({ message: "data inserted succesfully" });
-    }catch (err) {
-    console.error(err); 
+    const add = await connection.query(InsertionQuery, values);
+    res.status(201).json({ message: "data inserted succesfully" });
+  } catch (err) {
+    console.error(err);
     return res.status(500).json({ error: err.message });
-    }  
-}   
-)
+  }
+});
 
 app.delete("/delete/:id", async (req, res) => {
-    try{
-     const employee_id = req.params.id;
-     const deleteQuery = "DELETE FROM employee WHERE id = ?";
-     const response = await connection.query(deleteQuery, [employee_id]);
+  try {
+    // 1. IDውን ከ req.params.id በቀጥታ መውሰድ (ወይም const { id } = req.params;)
+    const employee_id = req.params.id;
 
-    //  console.log(response);
-     return res.json({ message: "data deleted succesfully" });
-    }catch{
-    if (err) {
-      console.error("error when deleting data", err);
-    } 
-   }
-  });
+    const deleteQuery = "DELETE FROM employee WHERE id = ?";
 
+    await connection.query(deleteQuery, [employee_id]);
 
-app.put("/update/:id", (req, res) => {
-  const id = req.params.id;
-  const updateQuery =
-    "UPDATE employee SET email = ?, firstName = ?, lastName = ? WHERE id = ?";
-  const values = [req.body.email, req.body.firstName, req.body.lastName, id];
+    console.log(`Deleted ID: ${employee_id}`);
+    return res.status(200).json({ message: "data deleted successfully" });
+  } catch (err) {
+    console.error("error when deleting data:", err);
+    //sending response for the client
+    return res.status(500).json({ error: err.message });
+  }
+});
 
-  connection.query(updateQuery, values, (err, results) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
+app.put("/update/:id", async (req, res) => {
+  try {
+    const {id} = req.params;
+    const updateQuery =
+      "UPDATE employee SET email = ?, firstName = ?, lastName = ? WHERE id = ?";
+    const values = [
+      req.body.email,
+      req.body.firstName,
+      req.body.lastName,
+      id ,
+    ];
+
+    const updateEecution= await connection.query(updateQuery, values);
+
+    return res.json({
+      message: "Data updated successfully",
+    });
+
+  } catch (error) {
+    if (error) {
+      return res.status(500).json({
+        something_went_wrong:error.message
+      });
     }
-
-    res.json({ message: "Data updated successfully" });
-  });
+  }
 });

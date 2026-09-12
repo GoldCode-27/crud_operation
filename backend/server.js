@@ -48,44 +48,61 @@ app.get("/users", async (req, res) => {
   }
 });
 
-app.post("/add/:id", async (req, res) => {
+app.post("/add", async (req, res) => {
   try {
     const InsertionQuery =
-      "insert into employee (id, email, firstName, lastName) values(?,?,?,?)";
+      "insert into employee (email, firstName, lastName) values(?,?,?)";
     const values = [
-      req.params.id,
+      // req.params.id,
       req.body.email,
       req.body.firstName,
       req.body.lastName,
     ];
 
     const add = await connection.query(InsertionQuery, values);
-    res.status(201).json({ message: "data inserted succesfully" });
+    res.status(201).json({
+       message: "data inserted succesfully" 
+      });
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({
+       error: err.message 
+      });
   }
 });
 
 app.delete("/delete/:id", async (req, res) => {
   try {
-    // 1. IDውን ከ req.params.id በቀጥታ መውሰድ (ወይም const { id } = req.params;)
+     
+    //
     const employee_id = req.params.id;
-
     const deleteQuery = "DELETE FROM employee WHERE id = ?";
-
     await connection.query(deleteQuery, [employee_id]);
-
     console.log(`Deleted ID: ${employee_id}`);
-    return res.status(200).json({ message: "data deleted successfully" });
+
+
+    return res.status(200).json({
+       message: "data deleted successfully" 
+      });
+
   } catch (err) {
     console.error("error when deleting data:", err);
     //sending response for the client
-    return res.status(500).json({ error: err.message });
+    return res.status(500).json({
+       error: err.message 
+      });
   }
 });
 
-app.put("/update/:id", async (req, res) => {
+app.get("/:id", async (req, res)=>{
+  const id = req.params.id;
+  // const {email, firstName, lastName} = req.body;
+  const fetchQuery = "select* from employee where id = ? ";
+
+ await connection.query(fetchQuery , [id] );
+})
+
+app.put("/update/:id", async (req,res) => {
   try {
     const {id} = req.params;
     const updateQuery =
@@ -98,7 +115,6 @@ app.put("/update/:id", async (req, res) => {
     ];
 
     const updateEecution= await connection.query(updateQuery, values);
-
     return res.json({
       message: "Data updated successfully",
     });

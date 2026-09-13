@@ -6,12 +6,12 @@ import Update from './pages/Update'
 function App() {
   return (
     <>
-    
-
+  
 <Routes>
 <Route path='/' element={<Home />} />
 <Route path='/addEmployee' element={<AddEmployee />} />
 <Route path='/update/:id' element={<Update />} />
+<Route path='/delete/:id' element={<delete/>}/>
 </Routes>
 
 

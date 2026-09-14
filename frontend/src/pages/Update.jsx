@@ -1,45 +1,55 @@
-import React from 'react'
-import {useState, useEffect} from 'react'
-import { useParams } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
-const Update = ()=> {
+const Update = () => {
   const navigate = useNavigate();
-  const  {id}  = useParams();
+  const { id } = useParams();
+  
   const [employee, setEmployee] = useState({
     email: '',
-    firstName:'',
-    lastName:'',
+    firstName: '',
+    lastName: '',
   });
 
-  const BASE_URL = "http://localhost:3000/"
+  const BASE_URL = "http://localhost:3000";
 
   useEffect(() => {
-    axios.get("http://localhost:3000/" + id)
-    .then((res)=>{
-      setEmployee(res.data);
-    })
-
+    axios
+      .get(`${BASE_URL}/${id}`)
+      .then((res) => {
+        setEmployee({
+          email: res.data.email || '',
+          firstName: res.data.firstName || '',
+          lastName: res.data.lastName || '',
+        });
+      })
+      .catch((err) => {
+        console.error("Error fetching employee data:", err);
+      });
   }, [id]);
 
-  const handleSubmit = (event) =>{
+  const changeHandler = (e) => {
+    setEmployee({
+      ...employee,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+
+  const handleSubmit = (event) => {
     event.preventDefault();
 
-    axios.put(`http://localhost:3000/update`+ id , employee)
-    .then((res)=>{
-      console.log(res.data);
-
-      // Redirect to the home page or show a success message
-      
-      navigate('/');
-    })
-  }
-
-  const changeHandler = (e)=>({
-...employee, [e.target.name]: e.target.value
-    
-    })
+    axios
+      .put(`${BASE_URL}/update/${id}`, employee)
+      .then((res) => {
+        console.log(res.data.message);
+        navigate('/'); 
+      })
+      .catch((err) => {
+        console.error("Error updating employee:", err);
+      });
+  };
 
   return (
     <div>
